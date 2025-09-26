@@ -270,3 +270,281 @@ Si tienes problemas o preguntas:
 ---
 
 Desarrollado con ❤️ para la comunidad educativa
+
+# VibeSchool - Complemento para Google Classroom
+
+Una aplicación web complementaria a Google Classroom que proporciona seguimiento de progreso, comunicación clara y métricas ágiles para organizaciones educativas como Semillero Digital.
+
+## ⚠️ Importante
+
+**Esta aplicación es complementaria a Google Classroom, NO un reemplazo.**
+
+- **Solo lectura**: No permite crear, editar o eliminar tareas
+- **Visualización**: Enfocada en métricas y seguimiento de progreso
+- **Deep-links**: Todas las acciones críticas redirigen a Google Classroom
+
+## 🚀 Características
+
+### Para Coordinadores
+- **Dashboard ejecutivo** con KPIs de entregas a tiempo, tardías y faltantes
+- **Filtros avanzados** por cohorte, profesor y semana
+- **Estudiantes en riesgo** con alertas automáticas
+- **Métricas por cohorte** con visualización detallada
+- **Sistema de recordatorios** (email/Telegram)
+
+### Para Profesores
+- **Vista de cursos** con matriz estudiante×tareas
+- **Chips de estado** (Entregado, Atrasado, Faltante, Reentrega)
+- **Agenda integrada** con Google Calendar
+- **Deep-links** a cada tarea en Classroom
+
+### Para Estudiantes
+- **Lista consolidada** de tareas de todos los cursos
+- **Ordenamiento por fecha** de entrega
+- **Gráfico de progreso** personal
+- **Botones directos** para entregar en Classroom
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 14 (App Router)
+- **Base de datos**: PostgreSQL con Prisma ORM
+- **Autenticación**: NextAuth.js con Google OAuth
+- **UI**: shadcn/ui + Tailwind CSS
+- **Gráficos**: Recharts
+- **Iconos**: Lucide React
+
+## 📋 Requisitos Previos
+
+- Node.js 18+
+- PostgreSQL
+- Cuenta de Google Cloud Console
+- Google Classroom con cursos activos
+
+## 🔧 Setup Local
+
+### 1. Clonar el repositorio
+
+```bash
+git clone <repository-url>
+cd vibeschool
+```
+
+### 2. Instalar dependencias
+
+```bash
+npm install
+```
+
+### 3. Configurar Google OAuth
+
+1. Ve a [Google Cloud Console](https://console.cloud.google.com/)
+2. Crea un nuevo proyecto o selecciona uno existente
+3. Habilita las siguientes APIs:
+   - Google Classroom API
+   - Google Calendar API
+   - Google People API
+
+4. Ve a "Credenciales" → "Crear credenciales" → "ID de cliente OAuth 2.0"
+5. Configura el tipo de aplicación como "Aplicación web"
+6. Agrega las URIs de redirección:
+   - `http://localhost:3000/api/auth/callback/google` (desarrollo)
+   - `https://tu-dominio.com/api/auth/callback/google` (producción)
+
+7. Configura los scopes requeridos (solo lectura):
+   - `https://www.googleapis.com/auth/classroom.courses.readonly`
+   - `https://www.googleapis.com/auth/classroom.rosters.readonly`
+   - `https://www.googleapis.com/auth/classroom.coursework.students.readonly`
+   - `https://www.googleapis.com/auth/classroom.student-submissions.students.readonly`
+   - `https://www.googleapis.com/auth/calendar.readonly`
+
+### 4. Variables de entorno
+
+Crea un archivo `.env.local`:
+
+```env
+# Database
+DATABASE_URL="postgresql://usuario:password@localhost:5432/vibeschool"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="tu-secret-super-seguro-aqui"
+
+# Google OAuth
+GOOGLE_CLIENT_ID="tu-client-id.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="tu-client-secret"
+```
+
+### 5. Configurar base de datos
+
+```bash
+# Generar cliente Prisma
+npm run prisma:generate
+
+# Aplicar migraciones
+npm run db:migrate
+
+# (Opcional) Abrir Prisma Studio
+npm run db:studio
+```
+
+### 6. Ejecutar en desarrollo
+
+```bash
+npm run dev
+```
+
+La aplicación estará disponible en `http://localhost:3000`
+
+## 🚀 Deploy en Vercel
+
+### 1. Preparar el proyecto
+
+```bash
+# Build local para verificar
+npm run build
+```
+
+### 2. Configurar Vercel
+
+1. Conecta tu repositorio a Vercel
+2. Configura las variables de entorno en el dashboard de Vercel
+3. Actualiza `NEXTAUTH_URL` con tu dominio de producción
+4. Actualiza las URIs de redirección en Google Cloud Console
+
+### 3. Deploy
+
+```bash
+# Deploy automático al hacer push a main
+git push origin main
+```
+
+## 📊 Uso de la Aplicación
+
+### Primer uso
+
+1. **Selecciona tu rol** en la página de inicio
+2. **Autentica con Google** usando tu cuenta educativa
+3. **Sincroniza datos** desde Google Classroom
+4. **Explora las métricas** según tu rol
+
+### Sincronización de datos
+
+La app incluye endpoints para sincronizar:
+
+- **Cursos**: `/api/sync/courses`
+- **Estudiantes y profesores**: `/api/sync/roster`
+- **Tareas**: `/api/sync/assignments`
+- **Entregas**: `/api/sync/submissions`
+
+### Métricas disponibles
+
+- **% entregas a tiempo** por cohorte
+- **Estudiantes en riesgo** (>2 tareas atrasadas o <50% asistencia)
+- **Profesor → cantidad** de clases/cursos
+- **Progreso individual** por estudiante
+
+## 🔒 Seguridad y Permisos
+
+### Scopes de solo lectura
+La aplicación utiliza únicamente scopes de **solo lectura**:
+- No puede crear, modificar o eliminar contenido
+- No puede calificar trabajos
+- No puede enviar mensajes o anuncios
+
+### Datos almacenados
+- Información básica de usuarios (email, nombre, avatar)
+- Estructura de cursos y cohortes
+- Estados de entregas (sin contenido)
+- Fechas de vencimiento
+
+## 🔗 Deep-links a Classroom
+
+Todos los elementos accionables incluyen botones "Abrir en Classroom":
+- **Tareas**: Link directo a la tarea en Classroom
+- **Entregas**: Link a la página de entrega del estudiante
+- **Cursos**: Link al curso en Classroom
+
+## 📧 Sistema de Notificaciones (Opcional)
+
+### Endpoint de digest
+
+```bash
+POST /api/digest/run
+```
+
+Compila y envía resúmenes por usuario:
+- Tareas próximas (24h)
+- Tareas atrasadas
+- Recordatorios personalizados
+
+### Integración con servicios externos
+- **Email**: Configurar SMTP
+- **Telegram**: Bot API
+- **WhatsApp**: WhatsApp Business API
+
+## 🛠️ Scripts Disponibles
+
+```bash
+# Desarrollo
+npm run dev
+
+# Build de producción
+npm run build
+npm run start
+
+# Base de datos
+npm run prisma:generate    # Generar cliente
+npm run db:push           # Push schema sin migración
+npm run db:migrate        # Crear y aplicar migración
+npm run db:studio         # Abrir Prisma Studio
+
+# Linting
+npm run lint
+```
+
+## 📁 Estructura del Proyecto
+
+```
+src/
+├── app/                  # App Router (Next.js 14)
+│   ├── api/             # API Routes
+│   │   ├── sync/        # Sincronización con Classroom
+│   │   ├── metrics/     # Métricas y KPIs
+│   │   └── auth/        # Autenticación
+│   ├── dashboard/       # Dashboard coordinador
+│   ├── teacher/         # Vista profesor
+│   ├── student/         # Vista estudiante
+│   └── page.tsx         # Landing page
+├── components/          # Componentes reutilizables
+│   └── ui/             # shadcn/ui components
+├── lib/                # Utilidades
+│   ├── auth.ts         # Configuración NextAuth
+│   ├── db.ts           # Cliente Prisma
+│   └── utils.ts        # Helpers
+└── middleware.ts       # Protección de rutas
+```
+
+## 🤝 Contribuir
+
+1. Fork el proyecto
+2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
+3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abre un Pull Request
+
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT. Ver `LICENSE` para más detalles.
+
+## 🆘 Soporte
+
+Si encuentras problemas:
+
+1. **Revisa los logs** de la aplicación
+2. **Verifica los permisos** de Google Classroom
+3. **Confirma las variables** de entorno
+4. **Abre un issue** en GitHub con detalles del error
+
+## 🔄 Recordatorio
+
+**La app es complementaria, no reemplaza Classroom. Todas las acciones críticas redirigen vía deep-link.**

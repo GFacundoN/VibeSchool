@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { GraduationCap, Users, BookOpen, Calendar, Settings, LogOut } from "lucide-react"
+import { GraduationCap, Users, BookOpen, Calendar, Settings, LogOut, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useSession, signIn, signOut } from "next-auth/react"
@@ -29,6 +29,28 @@ export function Navbar() {
           </Link>
           {session && (
             <nav className="flex items-center space-x-6 text-sm font-medium">
+              {/* Role-specific navigation */}
+              {session.user?.role === 'TEACHER' && (
+                <Link
+                  className="transition-colors hover:text-foreground/80 text-foreground/60"
+                  href="/teacher"
+                >
+                  <User className="mr-2 h-4 w-4 inline" />
+                  Panel Profesor
+                </Link>
+              )}
+              
+              {session.user?.role === 'STUDENT' && (
+                <Link
+                  className="transition-colors hover:text-foreground/80 text-foreground/60"
+                  href="/student"
+                >
+                  <User className="mr-2 h-4 w-4 inline" />
+                  Mi Panel
+                </Link>
+              )}
+              
+              {/* Common navigation for all authenticated users */}
               <Link
                 className="transition-colors hover:text-foreground/80 text-foreground/60"
                 href="/cohorts"
@@ -94,6 +116,26 @@ export function Navbar() {
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
+                    
+                    {/* Role-specific menu items */}
+                    {session.user?.role === 'TEACHER' && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/teacher">
+                          <User className="mr-2 h-4 w-4" />
+                          <span>Panel de Profesor</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    
+                    {session.user?.role === 'STUDENT' && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/student">
+                          <User className="mr-2 h-4 w-4" />
+                          <span>Mi Panel de Estudiante</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    
                     <DropdownMenuItem asChild>
                       <Link href="/profile">
                         <Settings className="mr-2 h-4 w-4" />
@@ -104,6 +146,12 @@ export function Navbar() {
                       <Link href="/sync/google-classroom">
                         <GraduationCap className="mr-2 h-4 w-4" />
                         <span>Sincronizar Google Classroom</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin">
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Admin (Testing)</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />

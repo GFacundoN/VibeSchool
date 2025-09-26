@@ -7,8 +7,8 @@ import { SessionProvider } from '@/components/session-provider'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'VibeSchool - Sistema de Gestión Educativa',
-  description: 'Plataforma para gestionar cohortes, cursos, estudiantes y tareas integrada con Google Classroom',
+  title: 'VibeSchool - Complemento para Google Classroom',
+  description: 'Plataforma educativa complementaria que proporciona seguimiento de progreso, comunicación clara y métricas ágiles para Semillero Digital.',
 }
 
 export default function RootLayout({
@@ -22,9 +22,7 @@ export default function RootLayout({
         <SessionProvider>
           <div className="relative flex min-h-screen flex-col">
             <Navbar />
-            <main className="flex-1">
-              {children}
-            </main>
+            <main className="flex-1">{children}</main>
           </div>
         </SessionProvider>
       </body>

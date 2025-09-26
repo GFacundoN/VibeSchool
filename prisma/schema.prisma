@@ -12,26 +12,25 @@ datasource db {
 
 model Cohort {
   id        String   @id @default(cuid())
-  name      String
-  courses   Course[] // vincular cursos a cohortes
+  name      String   @unique
+  courses   Course[]
 }
 
 model Course {
   id           String   @id
   name         String
-  section      String?  // p.ej. cohorte
-  calendarId   String?  // de Classroom
+  section      String?  
+  calendarId   String?  
   cohortId     String?
   cohort       Cohort?  @relation(fields: [cohortId], references: [id])
-  enrollments  Enrollment[]
   assignments  Assignment[]
-  teachers     TeacherCourse[]
+  enrollments  Enrollment[]
 }
 
 model User {
   id          String   @id @default(cuid())
   email       String   @unique
-  role        Role     // STUDENT | TEACHER | COORDINATOR
+  role        Role     
   givenName   String?
   familyName  String?
   avatarUrl   String?
@@ -42,7 +41,7 @@ model Enrollment {
   id        String  @id @default(cuid())
   userId    String
   courseId  String
-  role      Role    // STUDENT/TEACHER (refleja en curso)
+  role      Role    
   user      User    @relation(fields: [userId], references: [id])
   course    Course  @relation(fields: [courseId], references: [id])
 
@@ -54,6 +53,7 @@ model Assignment {
   courseId    String
   title       String
   dueDate     DateTime?
+  alternateLink String?
   course      Course   @relation(fields: [courseId], references: [id])
   submissions Submission[]
 }
@@ -62,18 +62,12 @@ model Submission {
   id            String   @id
   assignmentId  String
   studentEmail  String
-  state         SubmissionState // TURNED_IN | LATE | MISSING | RESUBMITTED
+  state         SubmissionState 
   updatedAt     DateTime
+  alternateLink String?
   assignment    Assignment @relation(fields: [assignmentId], references: [id])
-}
 
-model TeacherCourse {
-  id        String @id @default(cuid())
-  teacherId String
-  courseId  String
-  course    Course @relation(fields: [courseId], references: [id])
-
-  @@unique([teacherId, courseId])
+  @@unique([assignmentId, studentEmail])
 }
 
 enum Role { 

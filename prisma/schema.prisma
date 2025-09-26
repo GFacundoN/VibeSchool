@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cohort {
+  id        String   @id @default(cuid())
+  name      String
+  courses   Course[] // vincular cursos a cohortes
+}
+
+model Course {
+  id           String   @id
+  name         String
+  section      String?  // p.ej. cohorte
+  calendarId   String?  // de Classroom
+  cohortId     String?
+  cohort       Cohort?  @relation(fields: [cohortId], references: [id])
+  enrollments  Enrollment[]
+  assignments  Assignment[]
+  teachers     TeacherCourse[]
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  role        Role     // STUDENT | TEACHER | COORDINATOR
+  givenName   String?
+  familyName  String?
+  avatarUrl   String?
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id        String  @id @default(cuid())
+  userId    String
+  courseId  String
+  role      Role    // STUDENT/TEACHER (refleja en curso)
+  user      User    @relation(fields: [userId], references: [id])
+  course    Course  @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+}
+
+model Assignment {
+  id          String   @id
+  courseId    String
+  title       String
+  dueDate     DateTime?
+  course      Course   @relation(fields: [courseId], references: [id])
+  submissions Submission[]
+}
+
+model Submission {
+  id            String   @id
+  assignmentId  String
+  studentEmail  String
+  state         SubmissionState // TURNED_IN | LATE | MISSING | RESUBMITTED
+  updatedAt     DateTime
+  assignment    Assignment @relation(fields: [assignmentId], references: [id])
+}
+
+model TeacherCourse {
+  id        String @id @default(cuid())
+  teacherId String
+  courseId  String
+  course    Course @relation(fields: [courseId], references: [id])
+
+  @@unique([teacherId, courseId])
+}
+
+enum Role { 
+  STUDENT 
+  TEACHER 
+  COORDINATOR 
+}
+
+enum SubmissionState { 
+  TURNED_IN 
+  LATE 
+  MISSING 
+  RESUBMITTED 
+}
